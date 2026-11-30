@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de escaños</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Public+Sans:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --tinta: #0e1a33; --tinta-2: #44506a; --tinta-3: #667089;
+  --linea: #dce1eb; --linea-suave: #e9edf4;
+  --marino: #0c2145; --acento: #2257c5; --acento-suave: #e9effb;
+  --aviso: #b4541a;
+  --fuente: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fuente-titulos: "Archivo", "Public Sans", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #FAF9F5; color: var(--tinta); font-family: var(--fuente); font-size: 14px; }
+.pagina { padding: 4px 4px 24px; }
+.titulo { font-family: var(--fuente-titulos); font-weight: 800; font-size: 26px; margin: 8px 0 4px; letter-spacing: -.01em; }
+.sub { color: var(--tinta-2); margin: 0 0 16px; }
+.carta { background: #fff; border: 1px solid var(--linea); border-radius: 14px; padding: 18px 18px 14px; }
+.cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.cab h2 { font-family: var(--fuente-titulos); font-size: 13px; font-weight: 800; letter-spacing: .08em; margin: 0; color: var(--marino); }
+.cab p { margin: 3px 0 0; color: var(--tinta-3); font-size: 12.5px; }
+.acciones { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.boton { height: 36px; border: 1px solid var(--linea); background: #fff; border-radius: 9px; padding: 0 14px; font: inherit; font-weight: 600; color: var(--tinta); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.boton:hover { border-color: #b9c2d3; background: #fafbfd; }
+.escanos { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-3); }
+.escanos input { width: 74px; height: 36px; border: 1px solid var(--linea); border-radius: 9px; font: inherit; font-size: 14px; font-weight: 700; text-align: center; color: var(--tinta); }
+input { outline: none; }
+input:focus { border-color: var(--acento) !important; box-shadow: 0 0 0 3px var(--acento-suave); }
+.distrito { font-size: 13px; color: var(--tinta-2); margin: 0 0 12px; }
+.distrito b { color: var(--tinta); }
+.envoltura { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 760px; }
+th { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--tinta-3); text-align: right; padding: 10px; border-bottom: 1px solid var(--linea); white-space: nowrap; }
+th.izq { text-align: left; }
+td { padding: 8px 10px; border-bottom: 1px solid var(--linea-suave); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.lista { text-align: left; width: 44%; }
+.fila-lista { display: flex; align-items: center; gap: 10px; }
+.punto { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.fila-lista input { flex: 1; height: 38px; border: 1px solid var(--linea); border-radius: 9px; padding: 0 12px; font: inherit; font-weight: 600; color: var(--tinta); min-width: 180px; }
+.borrar { border: 0; background: none; color: var(--tinta-2); cursor: pointer; padding: 6px; border-radius: 6px; display: inline-flex; }
+.borrar:hover { background: var(--linea-suave); color: #b42318; }
+.votos-in { width: 170px; height: 38px; border: 1px solid var(--linea); border-radius: 9px; padding: 0 12px; font: inherit; font-weight: 600; text-align: right; color: var(--tinta); }
+td.pct { color: var(--tinta-2); }
+td.esc { font-weight: 800; font-size: 15px; }
+td.coc { position: relative; color: var(--tinta); min-width: 100px; }
+td.coc.gana { font-weight: 800; }
+td.coc .marco { position: absolute; inset: 3px; border: 1.5px dashed #8a93a6; border-radius: 4px; pointer-events: none; }
+td.coc sup { font-size: 10px; font-weight: 700; margin-left: 3px; }
+td.coc.cero { color: #b5bccb; }
+.pie { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--tinta-2); padding-top: 12px; }
+.mal { color: var(--aviso); font-weight: 600; }
+.resumen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--linea); border-radius: 999px; padding: 5px 12px 5px 9px; font-size: 12.5px; background: #fff; }
+.chip b { font-size: 14px; }
+.vacio { padding: 30px; text-align: center; color: var(--tinta-3); }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <p class="titulo">Calculadora de escaños</p>
+  <p class="sub" id="sub">Método D'Hondt · escribe los votos de cada lista: los porcentajes, los cocientes y los escaños salen solos.</p>
+  <div class="carta">
+    <div class="cab">
+      <div>
+        <h2>COCIENTES ELECTORALES</h2>
+        <p>Votos de cada lista divididos entre la serie 1, 2, 3, 4…</p>
+      </div>
+      <div class="acciones">
+        <label class="escanos">Escaños <input id="f-esc" type="number" min="1" max="60" step="1"></label>
+        <button class="boton" type="button" id="b-agregar">＋ Agregar lista</button>
+        <button class="boton" type="button" id="b-limpiar">Poner votos en 0</button>
+        <button class="boton" type="button" id="b-restablecer">Restablecer listas</button>
+      </div>
+    </div>
+    <p class="distrito" id="distrito"></p>
+    <div class="envoltura"><table id="tabla"></table></div>
+    <div class="pie"><span id="pie-suma"></span><span id="pie-total"></span></div>
+    <div class="resumen" id="resumen"></div>
+  </div>
+</div>
+<script>
+/* Calculadora de escaños dentro del tablero. El tablero deja en
+   localStorage el distrito elegido (listas inscritas, escaños, territorio),
+   igual que hacía con el simulador; aquí se escriben los votos de cada lista
+   y sale el reparto D'Hondt. */
+const COLORES = ['#20538d', '#0aa87a', '#7b47bf', '#6d7580', '#5dbafc', '#bf84bc', '#0e6336', '#0081e7'];
+const $ = (s) => document.querySelector(s);
+const fmt = (n) => { const s = String(Math.round(Math.abs(n))); return (n < 0 ? '-' : '') + s.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+const fmtDec = (n, d) => { const t = Math.abs(n).toFixed(d).split('.'); return (n < 0 ? '-' : '') + t[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (d ? ',' + t[1] : ''); };
+const leerNum = (s) => { const t = String(s == null ? '' : s).trim().replace(/\s/g, ''); if (!t) return 0; const n = Number(t.replace(/\./g, '').replace(',', '.')); return Number.isFinite(n) ? n : NaN; };
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+function mezclar(hex, w) {
+  const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+  const m = (c) => Math.round(c + (255 - c) * w).toString(16).padStart(2, '0');
+  return '#' + m(r) + m(g) + m(b);
+}
+const avisarTablero = (msg) => { try { if (parent !== window) parent.postMessage(msg, location.origin && location.origin !== 'null' ? location.origin : '*'); } catch (e) {} };
+
+/* Lo que mandó el tablero */
+let BASE = null;
+try { const b = JSON.parse(localStorage.getItem('simuladorEscanos.v1.borrador') || 'null'); BASE = b && (b.base || b.trabajo); } catch (e) {}
+const ORIGEN = (BASE && BASE.origen) || {};
+const CLAVE = 'calcEscanos.tablero.v1.' + [ORIGEN.ambito || '', ORIGEN.dignidad || '', ORIGEN.circunscripcion || ''].join('|');
+const ESC_BASE = BASE && Number.isInteger(BASE.escanos) ? BASE.escanos : 0;
+const E = { escanos: 0, listas: [], sig: 1 };
+
+function listasBase() {
+  return ((BASE && BASE.listas) || []).map((l, i) => ({ id: 'l' + i, nombre: l.nombre || ('Lista ' + (i + 1)), votos: '', color: Number.isInteger(l.color) ? l.color : i }));
+}
+function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify({ escanos: E.escanos, listas: E.listas })); } catch (e) {} }
+function cargar(restablecer) {
+  let g = null;
+  if (!restablecer) { try { g = JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch (e) {} }
+  if (g && Array.isArray(g.listas)) { E.escanos = g.escanos || ESC_BASE; E.listas = g.listas; }
+  else { E.escanos = ESC_BASE || 1; E.listas = listasBase(); }
+  E.sig = E.listas.length + 1;
+  $('#f-esc').value = E.escanos;
+  avisarTablero({ tipo: 'simulador/escanos', escanos: E.escanos, base: ESC_BASE });
+  render();
+}
+
+/* Motor D'Hondt (el mismo criterio del simulador): cocientes votos ÷ 1, 2,
+   3…; los mayores ganan; un empate exacto se lo lleva la lista con más votos
+   y, si también empatan, la que va antes en la tabla. */
+function calcular() {
+  const S = E.escanos;
+  const filas = E.listas.map((l, i) => {
+    const v = leerNum(l.votos), ok = Number.isFinite(v) && v >= 0;
+    return { l, i, mal: !ok, votos: ok ? Math.round(v) : 0, esc: 0 };
+  });
+  const V = filas.reduce((a, f) => a + f.votos, 0);
+  filas.forEach(f => { f.pct = V ? f.votos * 100 / V : 0; });
+  const todos = [];
+  filas.forEach(f => { if (f.votos > 0) for (let k = 1; k <= S + 1; k++) todos.push({ f, k }); });
+  todos.sort((a, b) => {
+    const c = b.f.votos * a.k - a.f.votos * b.k;
+    if (c !== 0) return c;
+    if (a.f === b.f) return a.k - b.k;
+    if (a.f.votos !== b.f.votos) return b.f.votos - a.f.votos;
+    return a.f.i - b.f.i;
+  });
+  const orden = {};
+  todos.slice(0, S).forEach((q, n) => { q.f.esc++; orden[q.f.i + '|' + q.k] = n + 1; });
+  const excl = todos.length > S ? todos[S] : null;
+  let empate = false;
+  if (excl && S > 0) { const u = todos[S - 1]; empate = u.f.votos * excl.k === excl.f.votos * u.k; }
+  return { filas, orden, excl, empate, V };
+}
+
+function render() {
+  const tabla = $('#tabla');
+  if (!BASE) {
+    tabla.innerHTML = '<tbody><tr><td class="vacio">Elige el distrito en el tablero para cargar sus listas.</td></tr></tbody>';
+    return;
+  }
+  const R = calcular(), S = E.escanos;
+  $('#distrito').innerHTML = `<b>${esc([ORIGEN.ambito, ORIGEN.dignidad, ORIGEN.circunscripcion].filter(Boolean).join(' › '))}</b> · ${S} ${S === 1 ? 'escaño' : 'escaños'}${ESC_BASE && S !== ESC_BASE ? ` (prueba; el distrito elige ${ESC_BASE})` : ''} · ${E.listas.length} listas`;
+  const maxEsc = R.filas.reduce((m, f) => Math.max(m, f.esc), 0);
+  const nCols = Math.max(1, Math.min(S, Math.max(5, maxEsc + 2)));
+  const cols = Array.from({ length: nCols }, (_, i) => i + 1);
+  let h = '<thead><tr><th class="izq">Lista</th><th>Votos</th><th>% de voto</th><th>Escaños</th>' + cols.map(k => `<th>÷${k}</th>`).join('') + '</tr></thead><tbody>';
+  R.filas.forEach(f => {
+    const c = COLORES[f.l.color % COLORES.length];
+    h += `<tr><td class="lista"><div class="fila-lista"><span class="punto" style="background:${c}"></span>` +
+      `<input type="text" data-nombre="${f.l.id}" value="${esc(f.l.nombre)}" aria-label="Nombre de la lista">` +
+      `<button class="borrar" type="button" data-borrar="${f.l.id}" title="Quitar lista" aria-label="Quitar lista"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button></div></td>` +
+      `<td><input class="votos-in" type="text" inputmode="numeric" data-votos="${f.l.id}" value="${esc(f.l.votos)}" placeholder="0" style="${f.mal ? 'border-color:#b42318' : ''}" aria-label="Votos de la lista"></td>` +
+      `<td class="pct">${fmtDec(f.pct, 2)} %</td><td class="esc">${f.esc}</td>`;
+    cols.forEach(k => {
+      const q = f.votos / k, n = R.orden[f.i + '|' + k];
+      const esExcl = R.excl && R.excl.f === f && R.excl.k === k;
+      const estilo = n ? `background:${mezclar(c, 0.86)};box-shadow:inset 0 -2px 0 ${c}` : '';
+      h += `<td class="coc${n ? ' gana' : ''}${f.votos ? '' : ' cero'}" style="${estilo}">${fmtDec(q, 0)}${n ? `<sup>${n}</sup>` : ''}${esExcl ? '<span class="marco" title="Primer cociente que se queda fuera"></span>' : ''}</td>`;
+    });
+    h += '</tr>';
+  });
+  tabla.innerHTML = h + '</tbody>';
+  const pie = $('#pie-suma');
+  if (!E.listas.length) { pie.textContent = 'No hay listas: agrega una.'; pie.className = 'mal'; }
+  else if (!R.V) { pie.textContent = 'Escribe los votos de cada lista: los porcentajes, los cocientes y los escaños salen solos.'; pie.className = ''; }
+  else { pie.innerHTML = `Total de votos válidos: <b>${fmt(R.V)}</b> · los porcentajes se calculan sobre ese total.`; pie.className = ''; }
+  const rep = R.filas.reduce((a, f) => a + f.esc, 0);
+  $('#pie-total').innerHTML = R.empate ? '<span class="mal">Empate exacto en el último escaño: se lo lleva la lista con más votos.</span>' : (rep ? `${rep} de ${S} escaños adjudicados` : '');
+  $('#resumen').innerHTML = R.filas.filter(f => f.esc > 0).sort((a, b) => b.esc - a.esc || b.votos - a.votos)
+    .map(f => `<span class="chip"><span class="punto" style="background:${COLORES[f.l.color % COLORES.length]}"></span>${esc(f.l.nombre)} <b>${f.esc}</b></span>`).join('');
+}
+
+$('#tabla').addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.votos) {
+    const l = E.listas.find(x => x.id === t.dataset.votos); if (!l) return;
+    l.votos = t.value; guardar();
+    const pos = t.selectionStart; render();
+    const n = document.querySelector(`[data-votos="${l.id}"]`); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) {} }
+  } else if (t.dataset.nombre) {
+    const l = E.listas.find(x => x.id === t.dataset.nombre); if (l) { l.nombre = t.value; guardar(); }
+  }
+});
+$('#tabla').addEventListener('change', e => { if (e.target.dataset.nombre) render(); });
+$('#tabla').addEventListener('click', e => { const b = e.target.closest('[data-borrar]'); if (!b) return; E.listas = E.listas.filter(x => x.id !== b.dataset.borrar); render(); guardar(); });
+$('#f-esc').addEventListener('input', e => { const n = parseInt(e.target.value, 10); if (n >= 1 && n <= 60) { E.escanos = n; render(); guardar(); avisarTablero({ tipo: 'simulador/escanos', escanos: n, base: ESC_BASE }); } });
+$('#b-agregar').addEventListener('click', () => { E.listas.push({ id: 'n' + (E.sig++), nombre: 'Lista ' + (E.listas.length + 1), votos: '', color: E.listas.length }); render(); guardar(); });
+$('#b-limpiar').addEventListener('click', () => { E.listas.forEach(l => l.votos = ''); render(); guardar(); });
+$('#b-restablecer').addEventListener('click', () => { cargar(true); guardar(); });
+
+cargar(false);
+avisarTablero({ tipo: 'simulador/listo' });
+</script>
+</body>
+</html>
